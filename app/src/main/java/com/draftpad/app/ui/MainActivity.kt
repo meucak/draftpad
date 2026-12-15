@@ -33,6 +33,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -154,6 +155,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         btnBt = findViewById(R.id.btnBt)
         btnEdit = findViewById(R.id.btnEdit)
         btnMenu = findViewById(R.id.btnMenu)
+
+        applyCutoutInsets(topBar)
+        applyCutoutInsets(editBar)
 
         sensorManager = getSystemService(SensorManager::class.java)
         rotationSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
@@ -352,6 +356,28 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
     }
 
+    private fun applyCutoutInsets(bar: View) {
+        val baseLeft = bar.paddingLeft
+        val baseTop = bar.paddingTop
+        val baseRight = bar.paddingRight
+        val baseBottom = bar.paddingBottom
+        val extraRight = (40f * resources.displayMetrics.density).toInt()
+        ViewCompat.setOnApplyWindowInsetsListener(bar) { v, insets ->
+            val sysAndCutout = insets.getInsetsIgnoringVisibility(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            val rightInset = maxOf(cutout.right, sysAndCutout.right)
+            v.setPadding(
+                baseLeft + cutout.left,
+                baseTop,
+                baseRight + rightInset + if (rightInset > 0) extraRight else 0,
+                baseBottom
+            )
+            insets
+        }
+    }
+
     private fun startAndBindHidService() {
         val intent = Intent(this, HidGamepadService::class.java).apply {
             action = HidGamepadService.ACTION_START_BROADCAST
@@ -359,8 +385,6 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         ContextCompat.startForegroundService(this, intent)
         if (!serviceBound) {
             bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
-        } else {
-            hidService?.restartBroadcast()
         }
     }
 

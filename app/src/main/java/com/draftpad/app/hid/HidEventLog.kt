@@ -24,6 +24,7 @@ class HidEventLog(private val capacity: Int = 50) {
     fun log(tag: String, message: String) {
         val ts = timeFormat.get()?.format(Date()) ?: "--:--:--"
         val line = "[$ts] $tag: $message"
+        runCatching { android.util.Log.i("DraftPadHID", "$tag: $message") }
         synchronized(entries) {
             if (entries.size >= capacity) {
                 entries.removeFirst()

@@ -13,25 +13,25 @@
         android:background="@color/bp_panel"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp">
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
 
         <TextView
             android:id="@+id/tvAppTag"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:letterSpacing="0.08"
-            android:text="DRAFTPAD"
+            android:letterSpacing="0.06"
+            android:text="DP"
             android:textColor="@color/bp_cyan"
-            android:textSize="11.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <View
             android:layout_width="1dp"
-            android:layout_height="20dp"
-            android:layout_marginStart="7dp"
-            android:layout_marginEnd="7dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="5dp"
+            android:layout_marginEnd="5dp"
             android:background="@color/bp_border_dim" />
 
         <TextView
@@ -46,9 +46,9 @@
 
         <View
             android:layout_width="1dp"
-            android:layout_height="20dp"
-            android:layout_marginStart="7dp"
-            android:layout_marginEnd="7dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="5dp"
+            android:layout_marginEnd="5dp"
             android:background="@color/bp_border_dim" />
 
         <TextView
@@ -59,6 +59,7 @@
             android:ellipsize="end"
             android:fontFamily="monospace"
             android:maxLines="1"
+            android:minWidth="40dp"
             android:text="HOST: BAĞLI DEĞİL"
             android:textColor="@color/bp_ink"
             android:textSize="10.5sp" />
@@ -67,22 +68,22 @@
             android:id="@+id/tvTxHz"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="6dp"
             android:fontFamily="monospace"
             android:text="TX: 00Hz"
             android:textColor="@color/bp_muted"
-            android:textSize="10.5sp" />
+            android:textSize="10sp" />
 
         <TextView
             android:id="@+id/tvProfileBadge"
             android:layout_width="wrap_content"
             android:layout_height="24dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="6dp"
             android:background="@drawable/bg_bp_panel"
             android:fontFamily="monospace"
             android:gravity="center"
-            android:paddingStart="7dp"
-            android:paddingEnd="7dp"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
             android:text="STD"
             android:textColor="@color/bp_cyan"
             android:textSize="10sp"
@@ -92,14 +93,14 @@
             android:id="@+id/btnBt"
             android:layout_width="wrap_content"
             android:layout_height="28dp"
-            android:layout_marginEnd="5dp"
+            android:layout_marginEnd="4dp"
             android:background="@drawable/bg_bp_btn_accent"
             android:fontFamily="monospace"
-            android:minWidth="42dp"
+            android:minWidth="0dp"
             android:minHeight="0dp"
-            android:paddingStart="9dp"
+            android:paddingStart="8dp"
             android:paddingTop="0dp"
-            android:paddingEnd="9dp"
+            android:paddingEnd="8dp"
             android:paddingBottom="0dp"
             android:text="BT"
             android:textColor="@color/bp_ink"
@@ -110,14 +111,14 @@
             android:id="@+id/btnEdit"
             android:layout_width="wrap_content"
             android:layout_height="28dp"
-            android:layout_marginEnd="5dp"
+            android:layout_marginEnd="4dp"
             android:background="@drawable/bg_bp_btn"
             android:fontFamily="monospace"
-            android:minWidth="62dp"
+            android:minWidth="0dp"
             android:minHeight="0dp"
-            android:paddingStart="9dp"
+            android:paddingStart="8dp"
             android:paddingTop="0dp"
-            android:paddingEnd="9dp"
+            android:paddingEnd="8dp"
             android:paddingBottom="0dp"
             android:text="DÜZENLE"
             android:textColor="@color/bp_ink"
@@ -130,11 +131,11 @@
             android:layout_height="28dp"
             android:background="@drawable/bg_bp_btn_amber"
             android:fontFamily="monospace"
-            android:minWidth="56dp"
+            android:minWidth="0dp"
             android:minHeight="0dp"
-            android:paddingStart="10dp"
+            android:paddingStart="8dp"
             android:paddingTop="0dp"
-            android:paddingEnd="10dp"
+            android:paddingEnd="8dp"
             android:paddingBottom="0dp"
             android:text="MENÜ"
             android:textColor="@color/bp_ink"
