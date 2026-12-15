@@ -5,11 +5,11 @@
     android:background="@color/bp_canvas"
     android:orientation="vertical">
 
-    <!-- Top 42dp S12 Cyanotype Blueprint Status & Action Header -->
+    <!-- Normal Top 40dp S12 Cyanotype Blueprint Status & Action Header -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
-        android:layout_height="42dp"
+        android:layout_height="40dp"
         android:background="@color/bp_panel"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -24,14 +24,14 @@
             android:letterSpacing="0.08"
             android:text="DRAFTPAD"
             android:textColor="@color/bp_cyan"
-            android:textSize="12sp"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
 
         <View
             android:layout_width="1dp"
-            android:layout_height="22dp"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginEnd="7dp"
             android:background="@color/bp_border_dim" />
 
         <TextView
@@ -41,14 +41,14 @@
             android:fontFamily="monospace"
             android:text="HID: YOK"
             android:textColor="@color/bp_amber"
-            android:textSize="11sp"
+            android:textSize="10.5sp"
             android:textStyle="bold" />
 
         <View
             android:layout_width="1dp"
-            android:layout_height="22dp"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginEnd="7dp"
             android:background="@color/bp_border_dim" />
 
         <TextView
@@ -61,69 +61,253 @@
             android:maxLines="1"
             android:text="HOST: BAĞLI DEĞİL"
             android:textColor="@color/bp_ink"
-            android:textSize="11sp" />
+            android:textSize="10.5sp" />
 
         <TextView
             android:id="@+id/tvTxHz"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="10dp"
+            android:layout_marginEnd="8dp"
             android:fontFamily="monospace"
             android:text="TX: 00Hz"
             android:textColor="@color/bp_muted"
-            android:textSize="11sp" />
+            android:textSize="10.5sp" />
+
+        <TextView
+            android:id="@+id/tvProfileBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="24dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_bp_panel"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:paddingStart="7dp"
+            android:paddingEnd="7dp"
+            android:text="STD"
+            android:textColor="@color/bp_cyan"
+            android:textSize="10sp"
+            android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnBt"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
-            android:layout_marginEnd="6dp"
+            android:layout_height="28dp"
+            android:layout_marginEnd="5dp"
             android:background="@drawable/bg_bp_btn_accent"
             android:fontFamily="monospace"
-            android:minWidth="46dp"
+            android:minWidth="42dp"
             android:minHeight="0dp"
-            android:paddingStart="10dp"
+            android:paddingStart="9dp"
             android:paddingTop="0dp"
-            android:paddingEnd="10dp"
+            android:paddingEnd="9dp"
             android:paddingBottom="0dp"
             android:text="BT"
             android:textColor="@color/bp_ink"
-            android:textSize="11sp"
+            android:textSize="10.5sp"
             android:textStyle="bold" />
 
         <Button
-            android:id="@+id/btnGyro"
+            android:id="@+id/btnEdit"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
-            android:layout_marginEnd="6dp"
+            android:layout_height="28dp"
+            android:layout_marginEnd="5dp"
             android:background="@drawable/bg_bp_btn"
             android:fontFamily="monospace"
             android:minWidth="62dp"
             android:minHeight="0dp"
-            android:paddingStart="10dp"
+            android:paddingStart="9dp"
             android:paddingTop="0dp"
-            android:paddingEnd="10dp"
+            android:paddingEnd="9dp"
             android:paddingBottom="0dp"
-            android:text="GYRO:OFF"
-            android:textColor="@color/bp_muted"
-            android:textSize="11sp"
+            android:text="DÜZENLE"
+            android:textColor="@color/bp_ink"
+            android:textSize="10.5sp"
             android:textStyle="bold" />
 
         <Button
-            android:id="@+id/btnUpdate"
+            android:id="@+id/btnMenu"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="28dp"
             android:background="@drawable/bg_bp_btn_amber"
             android:fontFamily="monospace"
-            android:minWidth="74dp"
+            android:minWidth="56dp"
             android:minHeight="0dp"
             android:paddingStart="10dp"
             android:paddingTop="0dp"
             android:paddingEnd="10dp"
             android:paddingBottom="0dp"
-            android:text="GÜNCELLE"
+            android:text="MENÜ"
             android:textColor="@color/bp_ink"
-            android:textSize="11sp"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Layout Edit Mode Header (Swapped with topBar while moving/resizing controls) -->
+    <LinearLayout
+        android:id="@+id/editBar"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:background="@color/bp_panel"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvEditTarget"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="monospace"
+            android:maxLines="1"
+            android:text="DÜZENLE: SEÇ"
+            android:textColor="@color/bp_amber"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnEditSmaller"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginEnd="3dp"
+            android:background="@drawable/bg_bp_btn"
+            android:fontFamily="monospace"
+            android:minWidth="34dp"
+            android:minHeight="0dp"
+            android:paddingStart="7dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="7dp"
+            android:paddingBottom="0dp"
+            android:text="B-"
+            android:textColor="@color/bp_ink"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnEditLarger"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_bp_btn"
+            android:fontFamily="monospace"
+            android:minWidth="34dp"
+            android:minHeight="0dp"
+            android:paddingStart="7dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="7dp"
+            android:paddingBottom="0dp"
+            android:text="B+"
+            android:textColor="@color/bp_ink"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnEditNarrow"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginEnd="3dp"
+            android:background="@drawable/bg_bp_btn"
+            android:fontFamily="monospace"
+            android:minWidth="34dp"
+            android:minHeight="0dp"
+            android:paddingStart="7dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="7dp"
+            android:paddingBottom="0dp"
+            android:text="E-"
+            android:textColor="@color/bp_cyan"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnEditWide"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginEnd="5dp"
+            android:background="@drawable/bg_bp_btn"
+            android:fontFamily="monospace"
+            android:minWidth="34dp"
+            android:minHeight="0dp"
+            android:paddingStart="7dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="7dp"
+            android:paddingBottom="0dp"
+            android:text="E+"
+            android:textColor="@color/bp_cyan"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnEditPick"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_bp_btn_accent"
+            android:fontFamily="monospace"
+            android:minWidth="46dp"
+            android:minHeight="0dp"
+            android:paddingStart="8dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="0dp"
+            android:text="EKLE"
+            android:textColor="@color/bp_ink"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnEditReset"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_bp_btn"
+            android:fontFamily="monospace"
+            android:minWidth="50dp"
+            android:minHeight="0dp"
+            android:paddingStart="7dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="7dp"
+            android:paddingBottom="0dp"
+            android:text="SIFIR"
+            android:textColor="@color/bp_muted"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnEditSave"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_bp_btn_accent"
+            android:fontFamily="monospace"
+            android:minWidth="52dp"
+            android:minHeight="0dp"
+            android:paddingStart="8dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="0dp"
+            android:text="KAYDET"
+            android:textColor="@color/bp_ink"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnEditCancel"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:background="@drawable/bg_bp_btn_amber"
+            android:fontFamily="monospace"
+            android:minWidth="48dp"
+            android:minHeight="0dp"
+            android:paddingStart="7dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="7dp"
+            android:paddingBottom="0dp"
+            android:text="İPTAL"
+            android:textColor="@color/bp_ink"
+            android:textSize="10sp"
             android:textStyle="bold" />
     </LinearLayout>
 

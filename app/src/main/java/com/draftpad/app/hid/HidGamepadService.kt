@@ -44,13 +44,14 @@ class HidGamepadService : Service() {
     data class StatusSnapshot(
         val bluetoothEnabled: Boolean = false,
         val hasPermission: Boolean = false,
+        val isBroadcastActive: Boolean = false,
         val isProxyReady: Boolean = false,
         val isRegistered: Boolean = false,
         val connectionState: ConnectionState = ConnectionState.DISCONNECTED,
         val connectedHostName: String? = null,
         val connectedHostAddress: String? = null,
         val txHz: Int = 0,
-        val lastReportHex: String = "00 00 08 00 00 00 00 00 00"
+        val lastReportHex: String = "00 00 00 00 08 00 00 00 00 00 00 00 00"
     )
 
     inner class LocalBinder : Binder() {
@@ -72,6 +73,7 @@ class HidGamepadService : Service() {
     @Volatile private var hidDevice: BluetoothHidDevice? = null
     @Volatile private var hostDevice: BluetoothDevice? = null
 
+    @Volatile private var isBroadcastActive = false
     @Volatile private var isProxyReady = false
     @Volatile private var isRegistered = false
     @Volatile private var isRegistering = false
@@ -79,8 +81,9 @@ class HidGamepadService : Service() {
     @Volatile private var connectedHostName: String? = null
     @Volatile private var connectedHostAddress: String? = null
     @Volatile private var currentTxHz = 0
+    @Volatile private var stickDeadzone = 0.06f
     @Volatile private var lastSentReport = ByteArray(HidDescriptor.REPORT_SIZE_BYTES).apply {
-        this[2] = HidReportEncoder.HAT_NEUTRAL.toByte()
+        this[4] = HidReportEncoder.HAT_NEUTRAL.toByte()
     }
 
     @Volatile private var statusListener: ((StatusSnapshot) -> Unit)? = null
@@ -269,10 +272,22 @@ class HidGamepadService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP_BROADCAST) {
+            stopAndShutdown()
+            return START_NOT_STICKY
+        }
+        isBroadcastActive = true
         ensureForeground()
+        startReportLoop()
         ensureProxy()
         notifyStatus()
-        return START_STICKY
+        return START_NOT_STICKY
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        eventLog.log("SVC", "Task removed -> stopping HID broadcast")
+        stopAndShutdown()
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onBind(intent: Intent?): IBinder = binder
@@ -299,11 +314,16 @@ class HidGamepadService : Service() {
         latestState.set(state)
     }
 
+    fun setStickDeadzone(deadzone: Float) {
+        stickDeadzone = deadzone.coerceIn(0f, 0.24f)
+    }
+
     fun getStatusSnapshot(): StatusSnapshot {
         val adapterOn = bluetoothAdapter?.isEnabled == true
         return StatusSnapshot(
             bluetoothEnabled = adapterOn,
             hasPermission = hasConnectPermission(),
+            isBroadcastActive = isBroadcastActive,
             isProxyReady = isProxyReady,
             isRegistered = isRegistered,
             connectionState = connectionState,
@@ -348,9 +368,10 @@ class HidGamepadService : Service() {
 
     @SuppressLint("MissingPermission")
     fun reregisterSdp() {
+        isRegistering = false
         val hid = hidDevice
-        if (hid == null) {
-            ensureProxy()
+        if (hid == null || !isBroadcastActive) {
+            restartBroadcast()
             return
         }
         if (!hasConnectPermission()) {
@@ -366,7 +387,23 @@ class HidGamepadService : Service() {
         } catch (t: Throwable) {
             eventLog.log("SDP", "unregisterApp warning: ${t.message}")
         }
-        mainHandler.postDelayed({ registerSdpApp() }, 250L)
+        mainHandler.postDelayed({
+            if (isBroadcastActive && hidDevice != null) {
+                registerSdpApp()
+            } else {
+                restartBroadcast()
+            }
+        }, 300L)
+    }
+
+    fun restartBroadcast() {
+        eventLog.log("SVC", "Starting / restarting HID broadcast")
+        isBroadcastActive = true
+        isRegistering = false
+        ensureForeground()
+        startReportLoop()
+        ensureProxy()
+        notifyStatus()
     }
 
     @SuppressLint("MissingPermission")
@@ -396,7 +433,9 @@ class HidGamepadService : Service() {
     }
 
     fun stopAndShutdown() {
-        eventLog.log("SVC", "User requested shutdown")
+        eventLog.log("SVC", "Stopping HID broadcast & notification")
+        isBroadcastActive = false
+        sendNeutralReportImmediate()
         teardownHid()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -404,8 +443,9 @@ class HidGamepadService : Service() {
             @Suppress("DEPRECATION")
             stopForeground(true)
         }
-        stopSelf()
+        getSystemService(NotificationManager::class.java)?.cancel(NOTIF_ID)
         notifyStatus()
+        stopSelf()
     }
 
     @SuppressLint("MissingPermission")
@@ -486,7 +526,7 @@ class HidGamepadService : Service() {
 
                 if (connected && hasConnectPermission()) {
                     val state = latestState.get()
-                    HidReportEncoder.encode(state, report)
+                    HidReportEncoder.encode(state, report, stickDeadzone)
                     val changed = !hasSentOnce || !report.contentEquals(prevReport)
                     val heartbeatDue = (frameStartMs - lastSendMs) >= 250L
                     if (changed || heartbeatDue) {
@@ -553,6 +593,7 @@ class HidGamepadService : Service() {
     }
 
     private fun updateNotification() {
+        if (!isBroadcastActive) return
         val nm = getSystemService(NotificationManager::class.java) ?: return
         try {
             nm.notify(NOTIF_ID, buildNotification())
@@ -571,6 +612,16 @@ class HidGamepadService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val stopIntent = Intent(this, HidGamepadService::class.java).apply {
+            action = ACTION_STOP_BROADCAST
+        }
+        val pendingStop = PendingIntent.getService(
+            this,
+            1,
+            stopIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         val statusText = when (connectionState) {
             ConnectionState.CONNECTED -> "HOST: ${connectedHostName ?: "CONNECTED"} (${currentTxHz}Hz)"
             ConnectionState.CONNECTING -> "CONNECTING: ${connectedHostName ?: "..."}"
@@ -585,6 +636,7 @@ class HidGamepadService : Service() {
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(pendingTap)
+            .addAction(0, "DURDUR", pendingStop)
             .build()
     }
 
@@ -666,6 +718,8 @@ class HidGamepadService : Service() {
     }
 
     companion object {
+        const val ACTION_START_BROADCAST = "com.draftpad.app.action.START_BROADCAST"
+        const val ACTION_STOP_BROADCAST = "com.draftpad.app.action.STOP_BROADCAST"
         private const val CHANNEL_ID = "draftpad_hid_channel"
         private const val NOTIF_ID = 4101
     }

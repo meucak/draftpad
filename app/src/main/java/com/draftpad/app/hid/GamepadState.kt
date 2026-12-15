@@ -8,6 +8,8 @@ data class GamepadState(
     val ly: Float = 0f,
     val rx: Float = 0f,
     val ry: Float = 0f,
+    val rudder: Float = 0f,
+    val throttle: Float = 0f,
     val lt: Float = 0f,
     val rt: Float = 0f,
     val dpadUp: Boolean = false,
@@ -43,15 +45,22 @@ object HidReportEncoder {
         if (state.lt >= 0.15f) mask = mask or (1 shl HidDescriptor.BTN_L2)
         if (state.rt >= 0.15f) mask = mask or (1 shl HidDescriptor.BTN_R2)
 
+        // 32-bit little-endian button mask
         out[0] = (mask and 0xFF).toByte()
         out[1] = ((mask ushr 8) and 0xFF).toByte()
-        out[2] = encodeHat(state.dpadUp, state.dpadDown, state.dpadLeft, state.dpadRight).toByte()
-        out[3] = encodeAxis(state.lx, stickDeadzone)
-        out[4] = encodeAxis(state.ly, stickDeadzone)
-        out[5] = encodeAxis(state.rx, stickDeadzone)
-        out[6] = encodeAxis(state.ry, stickDeadzone)
-        out[7] = encodeTrigger(state.lt)
-        out[8] = encodeTrigger(state.rt)
+        out[2] = ((mask ushr 16) and 0xFF).toByte()
+        out[3] = ((mask ushr 24) and 0xFF).toByte()
+
+        // 8-way Hat switch + 4 stick axes + rudder + throttle + brake + accelerator
+        out[4] = encodeHat(state.dpadUp, state.dpadDown, state.dpadLeft, state.dpadRight).toByte()
+        out[5] = encodeAxis(state.lx, stickDeadzone)
+        out[6] = encodeAxis(state.ly, stickDeadzone)
+        out[7] = encodeAxis(state.rx, stickDeadzone)
+        out[8] = encodeAxis(state.ry, stickDeadzone)
+        out[9] = encodeAxis(state.rudder, deadzone = 0.03f)
+        out[10] = encodeTrigger(state.throttle)
+        out[11] = encodeTrigger(state.lt)
+        out[12] = encodeTrigger(state.rt)
     }
 
     fun encodeHat(up: Boolean, down: Boolean, left: Boolean, right: Boolean): Int {

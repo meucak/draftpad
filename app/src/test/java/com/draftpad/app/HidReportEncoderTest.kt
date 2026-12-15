@@ -9,7 +9,6 @@ class HidReportEncoderTest {
     @Test
     fun descriptorContainsGlobalResetAfterHatSwitch() {
         val desc = HidDescriptor.GAMEPAD_DESCRIPTOR
-        // Verify global physical min=0, physical max=0, unit=0 sequence exists (0x35 0x00 0x45 0x00 0x65 0x00)
         val resetSeq = byteArrayOf(0x35, 0x00, 0x45, 0x00, 0x65, 0x00)
         var found = false
         for (i in 0..(desc.size - resetSeq.size)) {
@@ -22,36 +21,49 @@ class HidReportEncoderTest {
     }
 
     @Test
-    fun neutralStateEncodesCleanly() {
+    fun neutralStateEncodesCleanlyAcross13Bytes() {
         val out = ByteArray(HidDescriptor.REPORT_SIZE_BYTES)
         HidReportEncoder.encode(GamepadState(), out)
         assertEquals(0, out[0].toInt() and 0xFF)
         assertEquals(0, out[1].toInt() and 0xFF)
-        assertEquals(HidReportEncoder.HAT_NEUTRAL, out[2].toInt() and 0xFF)
-        assertEquals(0, out[3].toInt())
-        assertEquals(0, out[4].toInt())
+        assertEquals(0, out[2].toInt() and 0xFF)
+        assertEquals(0, out[3].toInt() and 0xFF)
+        assertEquals(HidReportEncoder.HAT_NEUTRAL, out[4].toInt() and 0xFF)
         assertEquals(0, out[5].toInt())
         assertEquals(0, out[6].toInt())
-        assertEquals(0, out[7].toInt() and 0xFF)
-        assertEquals(0, out[8].toInt() and 0xFF)
+        assertEquals(0, out[7].toInt())
+        assertEquals(0, out[8].toInt())
+        assertEquals(0, out[9].toInt())
+        assertEquals(0, out[10].toInt() and 0xFF)
+        assertEquals(0, out[11].toInt() and 0xFF)
+        assertEquals(0, out[12].toInt() and 0xFF)
     }
 
     @Test
-    fun buttonsAndHybridAnalogTriggersSetCorrectBits() {
+    fun buttons32BitAndRudderAndThrottle0To255EncodeProperly() {
         val out = ByteArray(HidDescriptor.REPORT_SIZE_BYTES)
         val state = GamepadState(
+            rudder = -1.0f,
+            throttle = 0.80f,
             lt = 0.5f,
             rt = 1.0f,
-            buttonsMask = (1 shl HidDescriptor.BTN_A) or (1 shl HidDescriptor.BTN_START)
+            buttonsMask = (1 shl HidDescriptor.BTN_A) or (1 shl HidDescriptor.BTN_AUX1) or (1 shl HidDescriptor.BTN_AUX6)
         )
         HidReportEncoder.encode(state, out)
-        val mask = (out[0].toInt() and 0xFF) or ((out[1].toInt() and 0xFF) shl 8)
+        val mask = (out[0].toInt() and 0xFF) or
+            ((out[1].toInt() and 0xFF) shl 8) or
+            ((out[2].toInt() and 0xFF) shl 16) or
+            ((out[3].toInt() and 0xFF) shl 24)
         assertTrue((mask and (1 shl HidDescriptor.BTN_A)) != 0)
-        assertTrue((mask and (1 shl HidDescriptor.BTN_START)) != 0)
+        assertTrue((mask and (1 shl HidDescriptor.BTN_AUX1)) != 0)
+        assertTrue((mask and (1 shl HidDescriptor.BTN_AUX6)) != 0)
         assertTrue((mask and (1 shl HidDescriptor.BTN_L2)) != 0)
         assertTrue((mask and (1 shl HidDescriptor.BTN_R2)) != 0)
-        assertEquals(128, out[7].toInt() and 0xFF)
-        assertEquals(255, out[8].toInt() and 0xFF)
+
+        assertEquals(-127, out[9].toInt())
+        assertEquals(204, out[10].toInt() and 0xFF)
+        assertEquals(128, out[11].toInt() and 0xFF)
+        assertEquals(255, out[12].toInt() and 0xFF)
     }
 
     @Test
