@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bp_canvas">#0B1F3A</color>
+    <color name="bp_panel">#0F294D</color>
+    <color name="bp_panel_pressed">#163968</color>
+    <color name="bp_ink">#EAF4FC</color>
+    <color name="bp_muted">#8FB6D9</color>
+    <color name="bp_cyan">#38BDF8</color>
+    <color name="bp_amber">#F59E0B</color>
+    <color name="bp_grid_fine">#14BAE1FF</color>
+    <color name="bp_grid_major">#2EBAE1FF</color>
+    <color name="bp_border_dim">#55BAE1FF</color>
+</resources>

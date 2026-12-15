@@ -1,0 +1,78 @@
+package com.draftpad.app.hid
+
+object HidDescriptor {
+    const val REPORT_ID: Int = 1
+    const val REPORT_SIZE_BYTES: Int = 9
+
+    // Button bit indices matching Linux/Android Generic.kl mapping for HID Gamepad
+    const val BTN_A = 0
+    const val BTN_B = 1
+    const val BTN_X = 3
+    const val BTN_Y = 4
+    const val BTN_L1 = 6
+    const val BTN_R1 = 7
+    const val BTN_L2 = 8
+    const val BTN_R2 = 9
+    const val BTN_SELECT = 10
+    const val BTN_START = 11
+    const val BTN_L3 = 13
+    const val BTN_R3 = 14
+
+    val GAMEPAD_DESCRIPTOR: ByteArray = byteArrayOf(
+        // Usage Page (Generic Desktop), Usage (Game Pad), Collection (Application)
+        0x05.toByte(), 0x01.toByte(),
+        0x09.toByte(), 0x05.toByte(),
+        0xA1.toByte(), 0x01.toByte(),
+        // Report ID (1)
+        0x85.toByte(), 0x01.toByte(),
+        // 16 Buttons (2 bytes)
+        0x05.toByte(), 0x09.toByte(),
+        0x19.toByte(), 0x01.toByte(),
+        0x29.toByte(), 0x10.toByte(),
+        0x15.toByte(), 0x00.toByte(),
+        0x25.toByte(), 0x01.toByte(),
+        0x75.toByte(), 0x01.toByte(),
+        0x95.toByte(), 0x10.toByte(),
+        0x81.toByte(), 0x02.toByte(),
+        // Hat Switch (4 bits) + Padding (4 bits) -> 1 byte
+        0x05.toByte(), 0x01.toByte(),
+        0x09.toByte(), 0x39.toByte(),
+        0x15.toByte(), 0x00.toByte(),
+        0x25.toByte(), 0x07.toByte(),
+        0x35.toByte(), 0x00.toByte(),
+        0x46.toByte(), 0x3B.toByte(), 0x01.toByte(),
+        0x65.toByte(), 0x14.toByte(),
+        0x75.toByte(), 0x04.toByte(),
+        0x95.toByte(), 0x01.toByte(),
+        0x81.toByte(), 0x42.toByte(),
+        0x75.toByte(), 0x04.toByte(),
+        0x95.toByte(), 0x01.toByte(),
+        0x81.toByte(), 0x03.toByte(),
+        // Critical Global Item Reset after Hat Switch
+        0x35.toByte(), 0x00.toByte(),
+        0x45.toByte(), 0x00.toByte(),
+        0x65.toByte(), 0x00.toByte(),
+        // 4 Analog Stick Axes: X, Y, Z (RX), Rz (RY) (-127..127) -> 4 bytes
+        0x05.toByte(), 0x01.toByte(),
+        0x09.toByte(), 0x30.toByte(),
+        0x09.toByte(), 0x31.toByte(),
+        0x09.toByte(), 0x32.toByte(),
+        0x09.toByte(), 0x35.toByte(),
+        0x15.toByte(), 0x81.toByte(),
+        0x25.toByte(), 0x7F.toByte(),
+        0x75.toByte(), 0x08.toByte(),
+        0x95.toByte(), 0x04.toByte(),
+        0x81.toByte(), 0x02.toByte(),
+        // 2 Analog Triggers: Brake (L2), Accelerator (R2) (0..255) -> 2 bytes
+        0x05.toByte(), 0x02.toByte(),
+        0x09.toByte(), 0xC5.toByte(),
+        0x09.toByte(), 0xC4.toByte(),
+        0x15.toByte(), 0x00.toByte(),
+        0x26.toByte(), 0xFF.toByte(), 0x00.toByte(),
+        0x75.toByte(), 0x08.toByte(),
+        0x95.toByte(), 0x02.toByte(),
+        0x81.toByte(), 0x02.toByte(),
+        // End Collection
+        0xC0.toByte()
+    )
+}

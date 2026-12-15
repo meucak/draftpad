@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DraftPad" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/bp_canvas</item>
+        <item name="android:colorBackground">@color/bp_canvas</item>
+        <item name="android:statusBarColor">@color/bp_panel</item>
+        <item name="android:navigationBarColor">@color/bp_canvas</item>
+        <item name="colorPrimary">@color/bp_cyan</item>
+        <item name="colorAccent">@color/bp_amber</item>
+        <item name="android:fontFamily">monospace</item>
+    </style>
+
+    <style name="Theme.DraftPad.Dialog" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_bp_panel</item>
+        <item name="android:textColorPrimary">@color/bp_ink</item>
+        <item name="android:textColorSecondary">@color/bp_muted</item>
+        <item name="colorAccent">@color/bp_cyan</item>
+        <item name="android:fontFamily">monospace</item>
+    </style>
+</resources>

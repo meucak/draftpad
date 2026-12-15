@@ -1,0 +1,2 @@
+-keep class com.draftpad.app.update.** { *; }
+-dontwarn org.json.**
